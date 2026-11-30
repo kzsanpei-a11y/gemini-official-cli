@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Wrapper for Google's official gemini-api CLI, routed through the local
+# bridge so the API key comes from Muse's secure credential flow
+# (custom.gemini) instead of a key stored on this machine.
+# Usage: gemini-official <any gemini-api arguments>
+#   e.g. gemini-official generate -m gemini-flash-latest "prompt"
+set -euo pipefail
+SKILL_DIR="$HOME/workspace/custom-skills/gemini_official_cli"
+CLI="$HOME/workspace/tools/bin/gemini-api"
+PIDFILE="/tmp/gemini_bridge.pid"
+if [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
+  :
+else
+  nohup python3 "$SKILL_DIR/bin/gemini_bridge.py" >/tmp/gemini_bridge.log 2>&1 &
+  echo $! > "$PIDFILE"
+  sleep 1
+fi
+exec "$CLI" --server-url http://127.0.0.1:8799 --api-key dummy --no-interactive "$@"
