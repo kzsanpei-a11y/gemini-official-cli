@@ -1,0 +1,5 @@
+name: gemini_official_cli
+title: Gemini Official CLI
+description: Use the official Gemini CLI through a local bridge so the API key never appears in files, environment variables, or chat.
+category: Work and knowledge
+include_in_prompt: false
